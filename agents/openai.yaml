@@ -1,0 +1,4 @@
+interface:
+  display_name: "幼儿园PPT分享"
+  short_description: "把故事原型做成幼儿园互动 PPT 和讲师手册"
+  default_prompt: "请使用 $kindergarten-ppt-share，按 stage-gate 模式执行；每个阶段结束时提醒我下一阶段建议使用的 Codex App 智能模式，帮助控制消耗。"

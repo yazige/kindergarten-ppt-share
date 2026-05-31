@@ -1,0 +1,28 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Codex/local outputs
+outputs/
+generated_images/
+reference_original_ppt_media/
+*.pptx
+*.pdf
+*.docx
+*.key
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local secrets and env
+.env
+.env.*
+*.key
+*.pem
+*.p12
+
+# Temporary files
+*.tmp
+*.bak
+~$*
