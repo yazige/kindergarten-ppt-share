@@ -7,7 +7,7 @@ description: Turn a story prototype, target sharing duration, and kindergarten a
 
 ## Overview
 
-Create a complete kindergarten story-sharing package from a source story idea: educational meaning, original adapted story, time-based PPT outline, image prompt plan, consistency QA, final PPTX with speaker notes, instructor handbook, and rehearsal suggestions.
+Create a complete kindergarten story-sharing package from a source story idea: educational meaning, original adapted story, time-based PPT outline, image prompt plan, consistency QA, final PPTX with speaker notes, optional instructor handbook, and rehearsal suggestions.
 
 Use a parent/teacher perspective, not only a writing perspective. The goal is a story children can understand, interact with, remember, and apply in kindergarten life.
 
@@ -49,6 +49,7 @@ If the next stage is expensive image generation, suggest a small batch first, su
 - Let children think and answer. Do not immediately label a child's answer as wrong.
 - Turn the final lesson into operable behavior, such as "先问一问", "归还", "说对不起", "一起玩", or "分享".
 - Treat visuals seriously. Children notice inconsistent hands, missing props, changing costumes, and continuity errors.
+- Treat the final PPT layout as part of production quality. Small visible cue text should not drift too low or too far right after full-bleed image replacement.
 
 ## Workflow
 
@@ -120,6 +121,8 @@ Use image-led slides. A good kindergarten story PPT is usually one strong scene 
 
 Visible slide text is mainly a presenter cue, not reading material for children. Keep it small in footprint, place it near an edge or quiet negative-space area, and avoid covering faces, hands, key props, choice buttons, or story action. Prefer transparent text with a white outline/stroke or subtle shadow for readability. Do not use large white text panels, bottom white bars, or caption boxes that occupy too much of the illustration unless the user explicitly asks for a worksheet-like style.
 
+For final deck production, apply the default cue-text placement refinement from the approved "彩虹糖果亭" iteration: move visible cue text 20 px left and 20 px up from the previous/default safe-edge placement, unless that would clip the text or cover key content. In PowerPoint coordinates, use about 15 pt for 20 px.
+
 ### 6. Create The Visual Bible
 
 Before generating images, define:
@@ -156,12 +159,15 @@ Use the Presentations skill when creating the PPTX. The deck should include:
 - Large image on each story slide.
 - Minimal, large, readable Chinese text.
 - On-slide text should sit near the edge and avoid blocking key image content; use white outline/stroke or subtle shadow instead of a white background block.
+- For visible cue text on story slides, default to moving the text 20 px left and 20 px up from the earlier/default position. Keep a safe margin so text is not clipped. If using points, 20 px is approximately 15 pt.
 - Speaker notes containing story script, interaction points, pace, tone, facial expression, and movement cues.
 - A final Q&A slide and a final chant/summary slide.
 
 Do not leave important storytelling only on the visible slide. The adult presenter should be able to use PowerPoint presenter view to tell the story smoothly.
 
 ### 9. Create The Instructor Handbook
+
+Skip this phase when the user explicitly says not to generate a handbook, manual, rehearsal booklet, or extra document. For existing-deck continuation work, preserve the PPT and notes first; do not create a handbook unless the user asks for one.
 
 Create a mobile-friendly handbook, ideally PDF, with:
 
@@ -184,10 +190,11 @@ Run these gates before delivery:
 - Every story slide has one clear scene.
 - Every important interaction has a presenter response.
 - PPT speaker notes are complete.
-- Handbook matches the PPT.
+- Handbook matches the PPT, if a handbook was requested.
+- Story-slide cue text has been checked after image replacement: it is still readable, does not cover key content, and follows the 20 px left/up refinement unless the safe margin requires an exception.
 - Images pass character, object, and continuity checks.
 
-For existing PPTX files, use `scripts/inspect_story_pptx.py` to extract slide text, speaker notes, and basic media checks.
+For existing PPTX files, use `scripts/inspect_story_pptx.py` to extract slide text, speaker notes, visible text-box positions, and basic media checks.
 
 ### 11. Rehearsal Handoff
 
@@ -209,4 +216,4 @@ End with practical suggestions:
 
 ## Script
 
-- `scripts/inspect_story_pptx.py`: inspect a PPTX, report slide text, notes, image counts, and common missing pieces; optionally output a Markdown handbook draft.
+- `scripts/inspect_story_pptx.py`: inspect a PPTX, report slide text, notes, visible text-box positions, image counts, and common missing pieces; optionally output a Markdown handbook draft.

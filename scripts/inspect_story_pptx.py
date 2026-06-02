@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inspect a kindergarten story PPTX for slide text, notes, and media counts."""
+"""Inspect a kindergarten story PPTX for slide text, notes, text-box positions, and media counts."""
 
 from __future__ import annotations
 
@@ -12,7 +12,10 @@ import xml.etree.ElementTree as ET
 
 NS = {
     "a": "http://schemas.openxmlformats.org/drawingml/2006/main",
+    "p": "http://schemas.openxmlformats.org/presentationml/2006/main",
 }
+
+EMU_PER_PX = 9525
 
 
 def _numkey(name: str) -> int:
@@ -27,6 +30,45 @@ def _xml_text(zf: zipfile.ZipFile, name: str) -> list[str]:
         for node in root.findall(".//a:t", NS)
         if node.text and node.text.strip()
     ]
+
+
+def _emu_to_px(value: str | None) -> float | None:
+    if value is None:
+        return None
+    return round(int(value) / EMU_PER_PX, 2)
+
+
+def _shape_text(shape: ET.Element) -> str:
+    fragments = [
+        node.text.strip()
+        for node in shape.findall(".//a:t", NS)
+        if node.text and node.text.strip()
+    ]
+    return "".join(fragments)
+
+
+def _text_boxes(zf: zipfile.ZipFile, name: str) -> list[dict]:
+    root = ET.fromstring(zf.read(name))
+    boxes = []
+    for shape_index, shape in enumerate(root.findall(".//p:sp", NS), start=1):
+        text = _shape_text(shape)
+        if not text:
+            continue
+
+        xfrm = shape.find(".//a:xfrm", NS)
+        off = xfrm.find("a:off", NS) if xfrm is not None else None
+        ext = xfrm.find("a:ext", NS) if xfrm is not None else None
+        boxes.append(
+            {
+                "shape_index": shape_index,
+                "text": text,
+                "left_px": _emu_to_px(off.get("x")) if off is not None else None,
+                "top_px": _emu_to_px(off.get("y")) if off is not None else None,
+                "width_px": _emu_to_px(ext.get("cx")) if ext is not None else None,
+                "height_px": _emu_to_px(ext.get("cy")) if ext is not None else None,
+            }
+        )
+    return boxes
 
 
 def _image_count(zf: zipfile.ZipFile, name: str) -> int:
@@ -49,11 +91,13 @@ def inspect_pptx(path: Path) -> dict:
             notes_name = f"ppt/notesSlides/notesSlide{idx}.xml"
             slide_text = _xml_text(zf, slide_name)
             notes_text = _xml_text(zf, notes_name) if notes_name in names else []
+            text_boxes = _text_boxes(zf, slide_name)
             rows.append(
                 {
                     "slide": idx,
                     "slide_text": slide_text,
                     "notes_text": notes_text,
+                    "text_boxes": text_boxes,
                     "image_count": _image_count(zf, slide_name),
                     "has_notes": bool(notes_text),
                     "visible_text_items": len(slide_text),
@@ -70,6 +114,15 @@ def inspect_pptx(path: Path) -> dict:
             warnings.append(
                 f"Slide {row['slide']}: many visible text fragments; consider moving script to notes."
             )
+        for box in row["text_boxes"]:
+            if box["left_px"] is None or box["top_px"] is None:
+                warnings.append(
+                    f"Slide {row['slide']}: visible text box has no readable position metadata."
+                )
+            elif box["left_px"] < 0 or box["top_px"] < 0:
+                warnings.append(
+                    f"Slide {row['slide']}: visible text box may be clipped outside the slide."
+                )
 
     return {
         "file": str(path),
@@ -104,11 +157,18 @@ def write_markdown(report: dict, out: Path) -> None:
                 f"### Slide {row['slide']}: {title}",
                 "",
                 f"- Images detected: {row['image_count']}",
-                "",
-                notes,
+                f"- Visible text boxes: {len(row['text_boxes'])}",
                 "",
             ]
         )
+        for box in row["text_boxes"]:
+            lines.append(
+                "- Text box: "
+                f"left={box['left_px']}px, top={box['top_px']}px, "
+                f"width={box['width_px']}px, height={box['height_px']}px, "
+                f"text={box['text'][:40]}"
+            )
+        lines.extend(["", notes, ""])
 
     out.write_text("\n".join(lines), encoding="utf-8")
 

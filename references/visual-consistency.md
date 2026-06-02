@@ -38,10 +38,18 @@ For kindergarten story PPTs, pictures carry the story. Visible text is mostly fo
 - Do not place text in a large white bottom bar or white caption panel by default.
 - Prefer transparent text with a white outline/stroke, light shadow, or very small edge label.
 - Put text near the edge, corner, sky, wall, floor, or other quiet negative-space area.
+- For final story-slide cue text, use the approved default offset: move the text 20 px left and 20 px up from the previous/default safe-edge placement. If using PowerPoint points, use about 15 pt. Keep a safe margin so the text is not clipped.
 - Keep text away from faces, hands, key props, action points, buttons, paths, and emotional expressions.
 - Use one short sentence or title only; put story content, interaction prompts, and pacing reminders in speaker notes.
 - If the image has no safe empty area, reduce visible text further instead of covering the picture.
 - For title/review/chant slides, text can be larger, but should still avoid hiding the main illustration.
+
+When updating an existing PPTX after image replacement, treat text position as a QA item, not an afterthought:
+
+- Confirm the visible text still sits in a quiet image area after the final image is inserted.
+- If the text looks too low or too far right, shift all corresponding visible cue text left/up by 20 px.
+- Do not apply the offset blindly if it pushes text outside the slide or onto a face, hand, button, or important prop.
+- Record any intentional exception in the delivery note.
 
 ## Continuity Matrix
 
@@ -62,6 +70,7 @@ Before accepting images, check:
 | Location | Does return path avoid contradicting earlier geography? |
 | Emotion | Does the face match the story beat? |
 | Child safety | Is the scene warm, non-scary, and classroom-friendly? |
+| PPT text placement | Is visible cue text readable, near the edge, not covering key content, and shifted 20 px left/up from the earlier/default placement where safe? |
 
 ## Common Fix Prompts
 
